@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh sách tour du lịch Việt</title>
+  <link rel="stylesheet" href="../bootstrap/css/bootstrap.css">
+  <script src="../bootstrap/js/jquery-3.7.1.min.js"></script>
+  <script src="../bootstrap/js/bootstrap.js"></script>
+  <style>
+    .error {
+      color: red;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Logo -->
+    <div class="row justify-content-center align-items-center g-2">
+      <div class="col-12 border border-1">
+        <img src="/img/logo2.png" alt="Logo" class="w-100">
+      </div>
+    </div>
+
+    <!-- Menu -->
+    <div class="row justify-content-center align-items-center g-2 mt-2">
+      <div class="col-12 border border-1">
+        <ul class="nav justify-content-start">
+          <li class="nav-item">
+            <a class="nav-link" href="#">Đăng nhập</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#modalTour">Mở tour mới</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Danh sách tour -->
+    <div class="row justify-content-center align-items-center g-2 mt-3">
+      <div class="col-12 border border-1">
+        <h4 class="text-center my-3">DANH SÁCH TOUR - DU LỊCH VIỆT</h4>
+        <div class="table-responsive">
+          <table class="table table-bordered text-center align-middle" id="tbldstour">
+            <thead class="table-light">
+              <tr>
+                <th>STT</th>
+                <th>Mã Tour</th>
+                <th>Hành trình</th>
+                <th>Ngày khởi hành</th>
+                <th>Thời gian</th>
+                <th>Giá tour</th>
+                <th>Hình đại diện</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>HNI-HCM-08-2018</td>
+                <td>Hà Nội - Hồ Chí Minh 4 ngày 3 đêm</td>
+                <td>2018-06-08</td>
+                <td>4 ngày 3 đêm</td>
+                <td>9,500,000</td>
+                <td><img src="/img/tour1.png" width="80"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thông tin sinh viên -->
+    <div class="row justify-content-center align-items-center g-2 mt-3">
+      <div class="col-12 border border-1 text-center p-2">
+        MSSV - Họ tên - Lớp - Số máy
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Form -->
+  <div class="modal fade" id="modalTour" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle">THÔNG TIN TOUR MỚI</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formTour" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label class="form-label">Mã Tour *</label>
+              <input type="text" class="form-control" id="matour" placeholder="VD: HNI-HCM-11-2025">
+              <div id="err_ma" class="error"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Hành trình *</label>
+              <input type="text" class="form-control" id="hanhtrinh">
+              <div id="err_ht" class="error"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Ngày khởi hành *</label>
+              <input type="date" class="form-control" id="ngay">
+              <div id="err_ngay" class="error"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Thời gian *</label>
+              <input type="text" class="form-control" id="thoigian">
+              <div id="err_tg" class="error"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Giá Tour (VNĐ) *</label>
+              <input type="number" class="form-control" id="giatour">
+              <div id="err_gia" class="error"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Hình đại diện *</label>
+              <input type="file" class="form-control" id="hinh" accept=".jpg,.jpeg,.png,.gif">
+              <div id="err_hinh" class="error"></div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+          <button type="button" class="btn btn-success" id="btnLuu">Lưu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let stt = 2;
+
+    $("#btnLuu").click(function () {
+      let ok = true;
+      $(".error").text("");
+
+      const ma = $("#matour").val().trim();
+      const ht = $("#hanhtrinh").val().trim();
+      const ngay = $("#ngay").val();
+      const tg = $("#thoigian").val().trim();
+      const gia = $("#giatour").val().trim();
+      const file = $("#hinh")[0].files[0];
+
+      // --- Kiểm tra Mã tour ---
+      const reMa = /^[A-Z]{2,4}-[A-Z]{2,4}-\d{2}-\d{4}$/;
+      if (ma === "") {
+        $("#err_ma").text("Vui lòng nhập mã tour!");
+        ok = false;
+      } else if (!reMa.test(ma)) {
+        $("#err_ma").text("Mã tour phải theo mẫu: XXX-XXX-mm-yyyy (VD: HNI-HCM-11-2025)");
+        ok = false;
+      }
+
+      // --- Kiểm tra Hành trình ---
+      if (ht === "") {
+        $("#err_ht").text("Vui lòng nhập hành trình!");
+        ok = false;
+      }
+
+      // --- Kiểm tra Ngày ---
+      if (ngay === "") {
+        $("#err_ngay").text("Vui lòng chọn ngày khởi hành!");
+        ok = false;
+      } else {
+        const ngayNhap = new Date(ngay);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        ngayNhap.setHours(0, 0, 0, 0);
+        const diff = (ngayNhap - today) / (1000 * 60 * 60 * 24);
+        if (diff < 30) {
+          $("#err_ngay").text("Ngày khởi hành phải sau hiện tại ít nhất 30 ngày!");
+          ok = false;
+        }
+      }
+
+      // --- Kiểm tra Thời gian ---
+      if (tg === "") {
+        $("#err_tg").text("Vui lòng nhập thời gian tour!");
+        ok = false;
+      }
+
+      // --- Kiểm tra Giá ---
+      if (gia === "") {
+        $("#err_gia").text("Vui lòng nhập giá tour!");
+        ok = false;
+      } else if (parseFloat(gia) <= 0) {
+        $("#err_gia").text("Giá tour phải > 0!");
+        ok = false;
+      }
+
+      // --- Kiểm tra Hình ---
+      if (!file) {
+        $("#err_hinh").text("Vui lòng chọn hình đại diện!");
+        ok = false;
+      } else {
+        const allowed = ["image/jpeg", "image/png", "image/gif"];
+        if (!allowed.includes(file.type)) {
+          $("#err_hinh").text("Hình phải có định dạng jpg, gif, hoặc png!");
+          ok = false;
+        }
+      }
+
+      // --- Nếu hợp lệ ---
+      if (ok) {
+        const tbl = $("#tbldstour tbody");
+        const url = URL.createObjectURL(file);
+        const newRow = `
+          <tr>
+            <td>${stt++}</td>
+            <td>${ma}</td>
+            <td>${ht}</td>
+            <td>${ngay}</td>
+            <td>${tg}</td>
+            <td>${parseInt(gia).toLocaleString("vi-VN")}</td>
+            <td><img src="${url}" width="80"></td>
+          </tr>`;
+        tbl.append(newRow);
+
+        $("#formTour")[0].reset();
+        $("#modalTour").modal("hide");
+      }
+    });
+  </script>
+
+</body>
+</html>
